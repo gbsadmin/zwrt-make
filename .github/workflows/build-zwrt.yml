@@ -112,7 +112,7 @@ jobs:
           make defconfig
           # 【新增修复】自动接受所有新增的内核配置选项默认值，防止编译时 syncconfig 交互询问报错
           if [ "${ALL_KMODS}" = "true" ]; then
-            yes "" | make target/linux/prepare V=s
+            yes "" | make kernel_olddefconfig
           fi
 
       - name: Download sources
