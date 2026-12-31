@@ -148,6 +148,6 @@ jobs:
           tag_name: ${{ steps.zwrt.outputs.tag }}
           name: "ZWRT ${{ steps.zwrt.outputs.tag }}"
           body: |
-            - Source: `fxfall/ZWRT@next` (`${{ steps.zwrt.outputs.sha }}`)
+            - Source: `fxfall/ZWRT` (`${{ steps.zwrt.outputs.sha }}`)
             - Config: `${{ inputs.config_file || 'configs/my.config' }}`
           files: release/*
