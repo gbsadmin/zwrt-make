@@ -95,6 +95,13 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
+      - name: Apply local kmod patches
+        working-directory: zwrt
+        run: |
+          mkdir -p feeds/packages/net/jool/patches
+          cp ../patches/jool/*.patch feeds/packages/net/jool/patches/
+          ls -l feeds/packages/net/jool/patches/
+
       - name: Apply .config
         env:
           CONFIG_FILE: ${{ inputs.config_file || 'configs/my.config' }}

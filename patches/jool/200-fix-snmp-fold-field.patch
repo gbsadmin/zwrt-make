@@ -1,0 +1,24 @@
+--- a/src/mod/common/stats.c
++++ b/src/mod/common/stats.c
+@@ -4,6 +4,7 @@
+ #include <net/ip.h>
+ #include <net/snmp.h>
+ #include "mod/common/wkmalloc.h"
++#include "mod/common/linux_version.h"
+ 
+ struct jool_mib {
+ 	unsigned long mibs[JSTAT_COUNT];
+@@ -79,8 +80,11 @@ __u64 *jstat_query(struct jool_stats *stats)
+ 	if (!result)
+ 		return NULL;
+ 
+-	for (i = 0; i < JSTAT_COUNT; i++)
+-		result[i] = snmp_fold_field(stats->mib, i);
++	for (i = 0; i < JSTAT_COUNT; i++) {
++		int cpu;
++		for_each_possible_cpu(cpu)
++			result[i] += snmp_get_cpu_field(stats->mib, cpu, i);
++	}
+ 
+ 	return result;
+ }
