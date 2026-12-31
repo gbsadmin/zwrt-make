@@ -100,7 +100,8 @@ jobs:
         run: |
           mkdir -p feeds/packages/net/jool/patches
           cp ../patches/jool/*.patch feeds/packages/net/jool/patches/
-          ls -l feeds/packages/net/jool/patches/
+          cp ../patches/mac80211/*.patch package/kernel/mac80211/patches/ath9k/
+          ls -l feeds/packages/net/jool/patches/ package/kernel/mac80211/patches/ath9k/9*.patch
 
       - name: Apply .config
         env:
