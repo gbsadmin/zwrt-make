@@ -102,6 +102,8 @@ jobs:
           cp ../patches/jool/*.patch feeds/packages/net/jool/patches/
           cp ../patches/mac80211/*.patch package/kernel/mac80211/patches/ath9k/
           ls -l feeds/packages/net/jool/patches/ package/kernel/mac80211/patches/ath9k/9*.patch
+          # ZWRT 的 400 补丁把 backports 的 debugfs_get_aux 回退到 Linux 7.3 已移除的 debugfs_real_fops
+          rm -f package/kernel/mac80211/patches/build/400-restore-old-debugfs_fops.patch
 
       - name: Apply .config
         env:
@@ -133,7 +135,16 @@ jobs:
           if [ "${ENABLE_CCACHE}" = "true" ]; then
             CCACHE_DIR="$PWD/.ccache" ccache -z || true
           fi
-          make -j$(nproc) || make -j1 V=s
+          # -k 让所有独立目标继续编译，一轮暴露全部 7.3.10 上游兼容错误
+          set +e
+          make -k -j$(nproc) 2>&1 | tee /tmp/zwrt-build.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            echo "===== 全部编译错误汇总 ====="
+            grep -E "(error:|ERROR:|Error [0-9]+$)" /tmp/zwrt-build.log | grep -v "for mod in " | head -300 || true
+            exit "$rc"
+          fi
           if [ "${ENABLE_CCACHE}" = "true" ]; then
             echo "===== ccache 命中率统计 ====="
             CCACHE_DIR="$PWD/.ccache" ccache -s || true
