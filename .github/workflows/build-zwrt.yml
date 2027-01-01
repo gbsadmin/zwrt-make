@@ -141,8 +141,13 @@ jobs:
           rc=${PIPESTATUS[0]}
           set -e
           if [ "$rc" -ne 0 ]; then
+            pkgs=$(grep -oE 'ERROR: package/[^ ]+' /tmp/zwrt-build.log | sed 's/^ERROR: //; s/\.$//' | sort -u | sed 's|$|/compile|' | tr '\n' ' ')
+            echo "===== 失败包详细日志: $pkgs ====="
+            if [ -n "$pkgs" ]; then
+              make -k -j1 V=s $pkgs 2>&1 | tee /tmp/zwrt-fail.log
+            fi
             echo "===== 全部编译错误汇总 ====="
-            grep -E "(error:|ERROR:|Error [0-9]+$)" /tmp/zwrt-build.log | grep -v "for mod in " | head -300 || true
+            grep -E "(error:|ERROR:|Error [0-9]+$)" /tmp/zwrt-fail.log /tmp/zwrt-build.log | grep -v "for mod in " | sort -u | head -400 || true
             exit "$rc"
           fi
           if [ "${ENABLE_CCACHE}" = "true" ]; then
