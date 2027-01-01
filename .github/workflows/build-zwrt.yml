@@ -115,7 +115,8 @@ jobs:
           # ZWRT 内核包补丁
           copy_patches r8101 package/kernel/r8101/patches
           copy_patches r8152 package/kernel/r8152/patches
-          copy_patches mac80211 package/kernel/mac80211/patches/ath9k
+          mkdir -p package/kernel/mac80211/patches/ath9k package/kernel/mac80211/patches/brcm
+          cp ../patches/mac80211/900-*.patch package/kernel/mac80211/patches/ath9k/
           cp ../patches/mac80211/901-*.patch package/kernel/mac80211/patches/brcm/
           # ZWRT 的 400 补丁把 backports 的 debugfs_get_aux 回退到 Linux 7.3 已移除的 debugfs_real_fops
           rm -f package/kernel/mac80211/patches/build/400-restore-old-debugfs_fops.patch
