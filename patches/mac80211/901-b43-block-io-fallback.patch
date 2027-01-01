@@ -1,0 +1,100 @@
+--- a/drivers/net/wireless/broadcom/b43/bus.c
++++ b/drivers/net/wireless/broadcom/b43/bus.c
+@@ -63,14 +63,46 @@
+ void b43_bus_bcma_block_read(struct b43_bus_dev *dev, void *buffer,
+ 			     size_t count, u16 offset, u8 reg_width)
+ {
++#ifdef CONFIG_BCMA_BLOCKIO
+ 	bcma_block_read(dev->bdev, buffer, count, offset, reg_width);
+-}
++#else
++	{
++		u8 *buf = buffer;
++		size_t i;
++		for (i = 0; i < count; i += reg_width) {
++			switch (reg_width) {
++			case sizeof(u8):
++				buf[i] = bcma_read8(dev->bdev, offset + i);
++				break;
++			case sizeof(u16):
++				*(u16 *)(buf + i) = bcma_read16(dev->bdev, offset + i);
++				break;
++			case sizeof(u32):
++				*(u32 *)(buf + i) = bcma_read32(dev->bdev, offset + i);
++				break;
++			default:/n/t/t/t/tWARN_ON(1);/n/t/t/t/treturn;/n/t/t/t}/n/t/t}/n/t}/n#endif/n}
+ static
+ void b43_bus_bcma_block_write(struct b43_bus_dev *dev, const void *buffer,
+ 			      size_t count, u16 offset, u8 reg_width)
+ {
++#ifdef CONFIG_BCMA_BLOCKIO
+ 	bcma_block_write(dev->bdev, buffer, count, offset, reg_width);
+-}
++#else
++	{
++		const u8 *buf = buffer;
++		size_t i;
++		for (i = 0; i < count; i += reg_width) {
++			switch (reg_width) {
++			case sizeof(u8):
++				bcma_write8(dev->bdev, offset + i, buf[i]);
++				break;
++			case sizeof(u16):
++				bcma_write16(dev->bdev, offset + i, *(const u16 *)(buf + i));
++				break;
++			case sizeof(u32):
++				bcma_write32(dev->bdev, offset + i, *(const u32 *)(buf + i));
++				break;
++			default:/n/t/t/t/tWARN_ON(1);/n/t/t/t/treturn;/n/t/t/t}/n/t/t}/n/t}/n#endif/n}
+ 
+ struct b43_bus_dev *b43_bus_dev_bcma_init(struct bcma_device *core)
+ {
+@@ -166,14 +198,46 @@
+ static void b43_bus_ssb_block_read(struct b43_bus_dev *dev, void *buffer,
+ 				   size_t count, u16 offset, u8 reg_width)
+ {
++#ifdef CONFIG_SSB_BLOCKIO
+ 	ssb_block_read(dev->sdev, buffer, count, offset, reg_width);
+-}
++#else
++	{
++		u8 *buf = buffer;
++		size_t i;
++		for (i = 0; i < count; i += reg_width) {
++			switch (reg_width) {
++			case sizeof(u8):
++				buf[i] = ssb_read8(dev->sdev, offset + i);
++				break;
++			case sizeof(u16):
++				*(u16 *)(buf + i) = ssb_read16(dev->sdev, offset + i);
++				break;
++			case sizeof(u32):
++				*(u32 *)(buf + i) = ssb_read32(dev->sdev, offset + i);
++				break;
++			default:/n/t/t/t/tWARN_ON(1);/n/t/t/t/treturn;/n/t/t/t}/n/t/t}/n/t}/n#endif/n}
+ static
+ void b43_bus_ssb_block_write(struct b43_bus_dev *dev, const void *buffer,
+ 			     size_t count, u16 offset, u8 reg_width)
+ {
++#ifdef CONFIG_SSB_BLOCKIO
+ 	ssb_block_write(dev->sdev, buffer, count, offset, reg_width);
+-}
++#else
++	{
++		const u8 *buf = buffer;
++		size_t i;
++		for (i = 0; i < count; i += reg_width) {
++			switch (reg_width) {
++			case sizeof(u8):
++				ssb_write8(dev->sdev, offset + i, buf[i]);
++				break;
++			case sizeof(u16):
++				ssb_write16(dev->sdev, offset + i, *(const u16 *)(buf + i));
++				break;
++			case sizeof(u32):
++				ssb_write32(dev->sdev, offset + i, *(const u32 *)(buf + i));
++				break;
++			default:/n/t/t/t/tWARN_ON(1);/n/t/t/t/treturn;/n/t/t/t}/n/t/t}/n/t}/n#endif/n}
+ 
+ struct b43_bus_dev *b43_bus_dev_ssb_init(struct ssb_device *sdev)
+ {

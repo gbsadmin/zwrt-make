@@ -1,0 +1,47 @@
+--- a/src/r8101_n.c
++++ b/src/r8101_n.c
+@@ -43,6 +43,8 @@
+ #include <linux/netdevice.h>
+ #include <linux/etherdevice.h>
+ #include <linux/delay.h>
++#include <linux/timer.h>
++#include <string.h>
+ #include <linux/mii.h>
+ #include <linux/if_vlan.h>
+ #include <linux/crc32.h>
+@@ -10199,7 +10201,7 @@
+ 
+ static inline void rtl8101_delete_link_timer(struct net_device *dev, struct timer_list *timer)
+ {
+-        del_timer_sync(timer);
++        timer_delete_sync(timer);
+ }
+ 
+ static inline void rtl8101_request_link_timer(struct net_device *dev)
+@@ -10217,7 +10219,7 @@
+ 
+ static inline void rtl8101_delete_esd_timer(struct net_device *dev, struct timer_list *timer)
+ {
+-        del_timer_sync(timer);
++        timer_delete_sync(timer);
+ }
+ 
+ static inline void rtl8101_request_esd_timer(struct net_device *dev)
+@@ -11636,7 +11638,7 @@
+         struct rtl8101_private *tp = netdev_priv(dev);
+         struct timer_list *timer = &tp->esd_timer;
+ #else
+-        struct rtl8101_private *tp = from_timer(tp, t, esd_timer);
++        struct rtl8101_private *tp = container_of(t, struct rtl8101_private, esd_timer);
+         struct net_device *dev = tp->dev;
+         struct timer_list *timer = t;
+ #endif
+@@ -11812,7 +11814,7 @@
+         struct rtl8101_private *tp = netdev_priv(dev);
+         struct timer_list *timer = &tp->link_timer;
+ #else
+-        struct rtl8101_private *tp = from_timer(tp, t, link_timer);
++        struct rtl8101_private *tp = container_of(t, struct rtl8101_private, link_timer);
+         struct net_device *dev = tp->dev;
+         struct timer_list *timer = t;
+ #endif

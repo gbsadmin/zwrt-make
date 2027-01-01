@@ -1,0 +1,10 @@
+--- a/drivers/net/ovpn/main.c
++++ b/drivers/net/ovpn/main.c
+@@ -368,4 +368,7 @@
+ MODULE_DESCRIPTION("OpenVPN data channel offload (ovpn)");
+ MODULE_AUTHOR("Antonio Quartulli <antonio@openvpn.net>");
+ MODULE_LICENSE("GPL");
++#ifndef OVPN_MODULE_VERSION
++#define OVPN_MODULE_VERSION "7.3.0"
++#endif
+ MODULE_VERSION(OVPN_MODULE_VERSION);
