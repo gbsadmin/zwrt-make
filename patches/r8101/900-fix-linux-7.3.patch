@@ -1,15 +1,26 @@
 --- a/src/r8101_n.c
 +++ b/src/r8101_n.c
-@@ -43,6 +43,8 @@
+@@ -43,6 +43,19 @@
  #include <linux/netdevice.h>
  #include <linux/etherdevice.h>
  #include <linux/delay.h>
 +#include <linux/timer.h>
-+#include <string.h>
++#include <linux/string.h>
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 2, 0)
++/* Linux 7.2 removed strncpy(); keep the original semantics for old drivers. */
++static inline char *zwrt_compat_strncpy(char *dest, const char *src, size_t count)
++{
++	size_t len = strnlen(src, count);
++	memcpy(dest, src, len);
++	memset(dest + len, 0, count - len);
++	return dest;
++}
++#define strncpy(dest, src, count) zwrt_compat_strncpy((dest), (src), (count))
++#endif
  #include <linux/mii.h>
  #include <linux/if_vlan.h>
  #include <linux/crc32.h>
-@@ -10199,7 +10201,7 @@
+@@ -10199,7 +10212,7 @@
  
  static inline void rtl8101_delete_link_timer(struct net_device *dev, struct timer_list *timer)
  {
@@ -18,7 +29,7 @@
  }
  
  static inline void rtl8101_request_link_timer(struct net_device *dev)
-@@ -10217,7 +10219,7 @@
+@@ -10217,7 +10230,7 @@
  
  static inline void rtl8101_delete_esd_timer(struct net_device *dev, struct timer_list *timer)
  {
@@ -27,7 +38,7 @@
  }
  
  static inline void rtl8101_request_esd_timer(struct net_device *dev)
-@@ -11636,7 +11638,7 @@
+@@ -11636,7 +11649,7 @@
          struct rtl8101_private *tp = netdev_priv(dev);
          struct timer_list *timer = &tp->esd_timer;
  #else
@@ -36,7 +47,7 @@
          struct net_device *dev = tp->dev;
          struct timer_list *timer = t;
  #endif
-@@ -11812,7 +11814,7 @@
+@@ -11812,7 +11825,7 @@
          struct rtl8101_private *tp = netdev_priv(dev);
          struct timer_list *timer = &tp->link_timer;
  #else
