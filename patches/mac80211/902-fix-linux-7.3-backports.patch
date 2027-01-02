@@ -1,0 +1,36 @@
+--- a/backport-include/linux/string.h
++++ b/backport-include/linux/string.h
+@@ -1,6 +1,19 @@
+ #ifndef __BACKPORT_LINUX_STRING_H
+ #define __BACKPORT_LINUX_STRING_H
+ #include_next <linux/string.h>
++#include <linux/version.h>
++#include <linux/string.h>
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 2, 0)
++/* Linux 7.2 removed strncpy(); preserve original semantics for legacy modules. */
++static inline char *zwrt_bp_compat_strncpy(char *dest, const char *src, size_t count)
++{
++	size_t len = strnlen(src, count);
++	memcpy(dest, src, len);
++	memset(dest + len, 0, count - len);
++	return dest;
++}
++#define strncpy(dest, src, count) zwrt_bp_compat_strncpy((dest), (src), (count))
++#endif
+ #include <linux/args.h>
+ 
+ #ifndef memset_after
+--- a/backport-include/linux/spinlock.h
++++ b/backport-include/linux/spinlock.h
+@@ -1,6 +1,11 @@
+ #ifndef __BACKPORT_SPINLOCK_H
+ #define __BACKPORT_SPINLOCK_H
+ #include_next <linux/spinlock.h>
++
++#ifndef __cond_lock
++/* Linux 7.3 removed the sparse-only __cond_lock() annotation. */
++#define __cond_lock(x, c) (c)
++#endif
+ 
+ 
+ #if LINUX_VERSION_IS_LESS(4,16,0)

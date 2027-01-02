@@ -1,21 +1,22 @@
---- a/oaf/src/app_filter.c
-+++ b/oaf/src/app_filter.c
-@@ -13,6 +13,18 @@
- #include <net/ip.h>
- #include <uapi/linux/ipv6.h>
- #include <linux/types.h>
+--- a/oaf/src/af_utils.h
++++ b/oaf/src/af_utils.h
+@@ -1,5 +1,19 @@
+ #ifndef AF_UTILS_H
+ #define AF_UTILS_H
++
++#include <linux/version.h>
 +#include <linux/string.h>
 +#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 2, 0)
-+/* Linux 7.2 removed strncpy(); keep the original semantics for old drivers. */
-+static inline char *zwrt_compat_strncpy(char *dest, const char *src, size_t count)
++/* Linux 7.2 removed strncpy(); preserve original semantics for legacy modules. */
++static inline char *zwrt_oaf_compat_strncpy(char *dest, const char *src, size_t count)
 +{
 +	size_t len = strnlen(src, count);
 +	memcpy(dest, src, len);
 +	memset(dest + len, 0, count - len);
 +	return dest;
 +}
-+#define strncpy(dest, src, count) zwrt_compat_strncpy((dest), (src), (count))
++#define strncpy(dest, src, count) zwrt_oaf_compat_strncpy((dest), (src), (count))
 +#endif
- #include <net/sock.h>
- #include <linux/etherdevice.h>
- #include <linux/cdev.h>
+ u_int32_t af_get_timestamp_sec(void);
+ 
+ char *k_trim(char *s);
