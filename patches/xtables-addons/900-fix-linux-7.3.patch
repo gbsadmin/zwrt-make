@@ -1,6 +1,6 @@
 --- a/extensions/compat_xtables.h
 +++ b/extensions/compat_xtables.h
-@@ -3,6 +3,24 @@
+@@ -3,6 +3,32 @@
  #include <linux/kernel.h>
  #include <linux/version.h>
  #include "compat_skbuff.h"
@@ -17,7 +17,15 @@
 +}
 +#define strncpy(dest, src, count) zwrt_xta_compat_strncpy((dest), (src), (count))
 +#endif
-+
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0)
++/* Linux 6.15 renamed del_timer()/del_timer_sync() to timer_delete*(). */
++#ifndef del_timer
++#define del_timer(timer) timer_delete(timer)
++#endif
++#ifndef del_timer_sync
++#define del_timer_sync(timer) timer_delete_sync(timer)
++#endif
++#endif
 +#ifndef from_timer
 +#define from_timer(var, callback_timer, timer_fieldname) \
 +	container_of(callback_timer, typeof(*var), timer_fieldname)
