@@ -149,3 +149,18 @@
 +
  #endif /* __LINUX_OVERFLOW_H */
 +
+--- a/drivers/staging/rtl8723bs/core/rtw_security.c
++++ b/drivers/staging/rtl8723bs/core/rtw_security.c
+@@ -7,6 +7,12 @@
+ #include <linux/crc32.h>
+ #include <drv_types.h>
+ #include <crypto/aes.h>
++#include <linux/version.h>
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0)
++/* Linux 7.3 replaced crypto_aes_ctx/aes_expandkey() with aes_enckey/aes_prepareenckey() */
++#define crypto_aes_ctx aes_enckey
++#define aes_expandkey(ctx, key, len) aes_prepareenckey((ctx), (key), (len))
++#endif
+ #include <crypto/utils.h>
+ 
+ static const char * const _security_type_str[] = {
