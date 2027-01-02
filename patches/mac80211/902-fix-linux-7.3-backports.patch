@@ -114,3 +114,38 @@
  }
  
  #define IWL_TRANS_TOP_FOLLOWER_WAIT	180 /* ms */
+--- a/include/linux/overflow.h
++++ b/include/linux/overflow.h
+@@ -540,4 +540,32 @@
+ 	(__member_size((name)->array) / sizeof(*(name)->array) +			\
+ 						__must_be_array((name)->array))
+ 
++#ifndef __set_flex_counter
++/*
++ * Linux 7.3 added __set_flex_counter() to <linux/overflow.h>, and its
++ * <linux/slab.h> __alloc_flex() expands it.  This backports copy of
++ * overflow.h shadows the kernel header in the backports include path,
++ * so provide the missing 7.3 helpers here.
++ */
++#define typeof_flex_counter(FAM)				\
++	typeof(_Generic(__flex_counter(FAM),			\
++			void *: (size_t)0,			\
++			default: *__flex_counter(FAM)))
++
++#define overflows_flex_counter_type(TYPE, FAM, COUNT)		\
++	(overflows_type(COUNT, typeof_flex_counter(((TYPE *)NULL)->FAM)))
++
++#ifdef __flex_counter
++#define __set_flex_counter(FAM, COUNT)				\
++({								\
++	*_Generic(__flex_counter(FAM),				\
++		  void *:  &(size_t){ 0 },			\
++		  default: __flex_counter(FAM)) = (COUNT);	\
++})
++#else
++#define __set_flex_counter(FAM, COUNT)	do { } while (0)
++#endif
++#endif
++
+ #endif /* __LINUX_OVERFLOW_H */
++
